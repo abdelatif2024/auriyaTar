@@ -15,7 +15,7 @@ export const generateAuthCookie = async ({
         value: value,
         httpOnly: true,
         path: "/",
-        sameSite: "none",
+        sameSite: "none", 
         domain: process.env.NEXT_PUBLIC_ROOT_DOMAN,
         secure: process.env.NODE_ENV === "production",
     });
