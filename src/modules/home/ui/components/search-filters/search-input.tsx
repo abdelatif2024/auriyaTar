@@ -1,4 +1,3 @@
-"use client";
 
 import { Input } from "@/components/ui/input";
 import { BookmarkCheckIcon, ListFilterIcon, SearchIcon } from "lucide-react";
@@ -11,27 +10,28 @@ import Link from "next/link";
 
 interface Props {
   disabled?: boolean;
+  defaultValue?: string | undefined;
+  onChange?: (value: string) => void;
 }
 
 interface ProductFilters {
   search: string;
 }
 
-export const SearchInput = ({ disabled }: Props) => {
-  const [filtres, setFiltres] = useProductFilters();
+export const SearchInput = ({ disabled, defaultValue, onChange }: Props) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState(filtres.search);
+  const [searchValue, setSearchValue] = useState(defaultValue || "");
 
   const trpc = useTRPC();
   const session = useQuery(trpc.auth.session.queryOptions());
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      setFiltres({ search: searchValue });
+      onChange?.(searchValue)
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [searchValue, setFiltres]);
+  }, [searchValue, onChange]);
 
   return (
     <div className="flex items-center gap-2 w-full">

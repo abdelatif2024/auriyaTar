@@ -7,10 +7,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { DEFAULT_BG_COLOR } from "../../../constants";
 import { BreadcrumbNavigation } from "./Breadcrumb-Navigation";
+import { UseProductFiltres } from "@/modules/products/hooks/use-product-filters";
 
 export const SearchFiltres = () => {
     const trpc = useTRPC();
     const { data } = useSuspenseQuery(trpc.categories.getMany.queryOptions());
+
+    const [filtres, setFiltres] = UseProductFiltres();
 
     const params = useParams();
     const categoryParam = params.category as string | undefined;
@@ -34,7 +37,13 @@ export const SearchFiltres = () => {
             className="px-4 lg:px-12 py-8 border-b flex flex-col gap-4 w-full"
             style={{ backgroundColor: activeCategoryColor }}
         >
-            <SearchInput />
+                <SearchInput 
+                defaultValue={filtres.search}
+                onChange={(value) => setFiltres({
+                    search: value,
+                })} 
+                />
+            
             <div className="hidden lg:block">
                 <Categories data={data} />
             </div>
