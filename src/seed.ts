@@ -1,6 +1,6 @@
-import { getPayload } from 'payload';
-import config from '@payload-config';
-import { stripe } from './lib/stripe';
+import { getPayload } from "payload";
+import config from "@payload-config";
+import { stripe } from "./lib/stripe";
 
 const categories = [
   {
@@ -135,64 +135,114 @@ const categories = [
 ];
 
 const seed = async () => {
-
-  const adminAccount = await stripe.accounts.create({});
-
   const payload = await getPayload({ config });
 
-  // create admin tenant
-  const adminTenant = await payload.create({
+  // --- TENANT ---
+  const adminAccount = await stripe.accounts.create({});
+  const existingTenant = await payload.find({
     collection: "tenants",
-    data: {
-      name: "admin",
-      slug: "admin",
-      stripeAccountId: adminAccount.id,
-    },
+    where: { slug: { equals: "admin" } },
   });
 
-  // create admin user
-  await payload.create({
-    collection: "users",
-    data: {
-      email: "admin@auriya.demo.com",
-      password: "demo",
-      roles: ["super-admin"],
-      username: "admin",
-      tenants: [
-        {
-          tenant: adminTenant.id,
-        },
-      ],
-    },
-  });
-
-  for (const category of categories) {
-    const parentCategory = await payload.create({
-      collection: "categories",
+  let adminTenant;
+  if (existingTenant.docs.length > 0) {
+    console.log("⚠️ Admin tenant already exists, skipping creation.");
+    adminTenant = existingTenant.docs[0];
+  } else {
+    adminTenant = await payload.create({
+      collection: "tenants",
       data: {
-        name: category.name,
-        slug: category.slug,
-        color: category.color,
-        parent: null,
+        name: "admin",
+        slug: "admin",
+        stripeAccountId: adminAccount.id,
+        stripeDetailsSubmitted: true,
       },
     });
+    console.log("✅ Admin tenant created");
+  }
 
-    for (const subcategory of category.subcategories || []) {
-      await payload.create({
+  // --- USER ---
+  const existingUser = await payload.find({
+    collection: "users",
+    where: { email: { equals: "admin@auriya.demo.com" } },
+  });
+
+  if (existingUser.docs.length > 0) {
+    console.log("⚠️ Admin user already exists, skipping creation.");
+  } else {
+    await payload.create({
+      collection: "users",
+      data: {
+        email: "admin@auriya.demo.com",
+        password: "demo",
+        roles: ["super-admin"],
+        username: "admin",
+        tenants: adminTenant
+          ? [
+              {
+                tenant: adminTenant.id,
+              },
+            ]
+          : [],
+      },
+    });
+    console.log("✅ Admin user created");
+  }
+
+  // --- CATEGORIES ---
+  for (const category of categories) {
+    const existingCategory = await payload.find({
+      collection: "categories",
+      where: { slug: { equals: category.slug } },
+    });
+
+    let parentCategory;
+    if (existingCategory.docs.length > 0) {
+      console.log(`⚠️ Category '${category.slug}' already exists, skipping...`);
+      parentCategory = existingCategory.docs[0];
+    } else {
+      parentCategory = await payload.create({
         collection: "categories",
         data: {
-          name: subcategory.name,
-          slug: subcategory.slug,
-          parent: parentCategory.id,
+          name: category.name,
+          slug: category.slug,
+          color: category.color,
+          parent: null,
         },
       });
+      console.log(`✅ Category created: ${category.slug}`);
+    }
+
+    for (const subcategory of category.subcategories || []) {
+      const existingSub = await payload.find({
+        collection: "categories",
+        where: { slug: { equals: subcategory.slug } },
+      });
+
+      if (existingSub.docs.length > 0) {
+        console.log(`⚠️ Subcategory '${subcategory.slug}' already exists, skipping...`);
+      } else if (parentCategory && parentCategory.id) {
+        await payload.create({
+          collection: "categories",
+          data: {
+            name: subcategory.name,
+            slug: subcategory.slug,
+            parent: parentCategory.id,
+          },
+        });
+        console.log(`✅ Subcategory created: ${subcategory.slug}`);
+      } else {
+        console.warn(`⚠️ Could not create subcategory '${subcategory.slug}' because parent category is undefined.`);
+      }
     }
   }
 };
 
 try {
   await seed();
+  console.log("🌱 Seeding finished successfully!");
+  process.exit(0);
 } catch (error) {
-  console.error("Seeding failed:", error);
+  console.error("❌ Seeding failed:", error);
   process.exit(1);
 }
