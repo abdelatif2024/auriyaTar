@@ -6,7 +6,6 @@ import { sortValues } from '../searchParams';
 import { DEFAULT_LIMIT } from '@/constants';
 import { headers as getHaeders } from 'next/headers';
 import { TRPCError } from '@trpc/server';
-import { Search } from 'lucide-react';
 
 export const productRouter = createTRPCRouter({
     getOne: baseProcedure
