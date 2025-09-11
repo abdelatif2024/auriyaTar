@@ -31,7 +31,7 @@ export const SearchInput = ({
 
         return () => clearTimeout(timeoutId);
 
-    }, [searchValue, setSearchValue, filtres, setFiltres]);
+    }, [searchValue, setFiltres]);
 
     return (
         <div className="flex items-center gap-2 w-full">
