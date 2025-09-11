@@ -16,7 +16,12 @@ export const generateAuthCookie = async ({
         httpOnly: true,
         path: "/",
         sameSite: "none", 
+        // this enables the cookie auth on localhost
+        // but it will not work with subdomains turned on
+        // in production, so we only use it in development
+        ...(process.env.NODE_ENV !== "development" && {
         domain: process.env.NEXT_PUBLIC_ROOT_DOMAN,
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
+        }),
     });
-}
+};

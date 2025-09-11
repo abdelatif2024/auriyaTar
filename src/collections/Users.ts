@@ -26,7 +26,7 @@ export const Users: CollectionConfig = {
     delete: ({ req }) => isSuperAdmin(req.user),
     update: ({ req, id }) => {
 
-      if(isSuperAdmin(req.user)) return true;
+      if (isSuperAdmin(req.user)) return true;
 
       return req.user?.id === id;
 
@@ -36,7 +36,15 @@ export const Users: CollectionConfig = {
     useAsTitle: "email",
     hidden: ({ user }) => !isSuperAdmin(user),
   },
-  auth: true,
+  auth: {
+    cookies: {
+      ...(process.env.NODE_ENV !== "development" && {
+        domain: process.env.NEXT_PUBLIC_ROOT_DOMAN,
+        sameSite: "None",
+        secure: true,
+      }),
+    }
+  },
   fields: [
     {
       name: "username",
