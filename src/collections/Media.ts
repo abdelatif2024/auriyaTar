@@ -17,9 +17,5 @@ export const Media: CollectionConfig = {
       required: true,
     },
   ],
-  upload: {
-    // Payload requires this so it knows it's an upload-enabled collection
-    mimeTypes: ['image/*'], // only allow images
-    disableLocalStorage: true, // 👈 prevents writing to /media folder
-  },
+  upload: true,
 }
