@@ -18,7 +18,7 @@ export const SearchInput = ({
     disabled,
 }: Props) => {
 
-    const [filtres, setFiltres] = UseProductFiltres();
+    const [filtres, setFiltres] = useProductFilters();
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [searchValue, setSearchValue] = useState(filtres.search);
 
