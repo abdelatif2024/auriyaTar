@@ -9,6 +9,7 @@ export const Media: CollectionConfig = {
   },
   admin: {
     hidden: ({ user }) => !isSuperAdmin(user),
+    useAsTitle: 'alt',
   },
   fields: [
     {
@@ -19,13 +20,12 @@ export const Media: CollectionConfig = {
     {
       name: 'url',
       type: 'text',
-      admin: {
-        readOnly: true, // don’t let users override
-      },
+      admin: { readOnly: true },
     },
   ],
   upload: {
     mimeTypes: ['image/*'],
-    disableLocalStorage: true,
+    disableLocalStorage: true, // 👈 force Vercel Blob only
   },
 }
+
