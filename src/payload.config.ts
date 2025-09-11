@@ -48,7 +48,7 @@ export default buildConfig({
     multiTenantPlugin<Config>({
       collections: {
         products: {},
-        //media: {},
+        media: {},
       },
       tenantsArrayField: {
         includeDefaultField: false,
@@ -58,7 +58,7 @@ export default buildConfig({
     vercelBlobStorage({
       enabled: true,
       collections: {
-        media: true,
+        media: true, // must match your slug "media"
       },
       token: process.env.VERCEL_BLOB_STORAGE_TOKEN,
     }),
