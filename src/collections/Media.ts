@@ -16,6 +16,16 @@ export const Media: CollectionConfig = {
       type: 'text',
       required: true,
     },
+    {
+      name: 'url',
+      type: 'text',
+      admin: {
+        readOnly: true, // don’t let users override
+      },
+    },
   ],
-  upload: true,
+  upload: {
+    mimeTypes: ['image/*'],
+    disableLocalStorage: true,
+  },
 }
