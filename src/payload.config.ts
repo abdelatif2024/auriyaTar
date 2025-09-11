@@ -58,9 +58,9 @@ export default buildConfig({
     vercelBlobStorage({
       enabled: true,
       collections: {
-        media: true, // 👈 matches slug "media"
+        media: true,
       },
-      token: process.env.VERCEL_BLOB_STORAGE_TOKEN, // 👈 now matches .env
+      token: process.env.BLOB_STORAGE_TOKEN,
     }),
   ],
 });
